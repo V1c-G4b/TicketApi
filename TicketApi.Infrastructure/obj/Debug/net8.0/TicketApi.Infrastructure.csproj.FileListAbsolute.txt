@@ -1,0 +1,17 @@
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Infrastructure.deps.json
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Infrastructure.dll
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Infrastructure.pdb
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Application.dll
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Domain.dll
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Application.pdb
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/bin/Debug/net8.0/TicketApi.Domain.pdb
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.csproj.AssemblyReference.cache
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.AssemblyInfoInputs.cache
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.AssemblyInfo.cs
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.csproj.CoreCompileInputs.cache
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketAp.53EBDFCF.Up2Date
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.dll
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/refint/TicketApi.Infrastructure.dll
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/TicketApi.Infrastructure.pdb
+/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Infrastructure/obj/Debug/net8.0/ref/TicketApi.Infrastructure.dll

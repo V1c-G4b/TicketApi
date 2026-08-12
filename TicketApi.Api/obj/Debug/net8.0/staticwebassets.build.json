@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "T/sCOC6w9G+rx1smovePiipwjEruKAGN5sJfs6ahLUc=",
+  "Source": "TicketApi.Api",
+  "BasePath": "_content/TicketApi.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

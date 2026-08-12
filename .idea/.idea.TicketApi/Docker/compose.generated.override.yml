@@ -1,0 +1,20 @@
+# This is a generated file. Not intended for manual editing.
+services:
+  api:
+    build:
+      context: "/Users/victorgabriel/RiderProjects/TicketApi"
+      dockerfile: "TicketApi.Api/Dockerfile"
+      target: "base"
+    command: []
+    entrypoint:
+    - "dotnet"
+    - "/app/bin/Debug/net8.0/TicketApi.Api.dll"
+    environment:
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+    image: "ticketapi:dev"
+    ports: []
+    volumes:
+    - "/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Api:/app:rw"
+    - "/Users/victorgabriel/RiderProjects/TicketApi:/src:rw"
+    - "/Users/victorgabriel/.nuget/packages:/home/app/.nuget/packages"
+    working_dir: "/app"

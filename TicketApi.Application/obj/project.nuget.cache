@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "dgSpecHash": "8dqhfKRpCEA=",
+  "success": true,
+  "projectFilePath": "/Users/victorgabriel/RiderProjects/TicketApi/TicketApi.Application/TicketApi.Application.csproj",
+  "expectedPackageFiles": [
+    "/Users/victorgabriel/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.5/microsoft.extensions.dependencyinjection.abstractions.10.0.5.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.5/microsoft.extensions.logging.abstractions.10.0.5.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/rabbitmq.client/7.2.2/rabbitmq.client.7.2.2.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/respite/3.1.13/respite.3.1.13.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/stackexchange.redis/3.1.13/stackexchange.redis.3.1.13.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/system.diagnostics.diagnosticsource/10.0.5/system.diagnostics.diagnosticsource.10.0.5.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/system.io.hashing/10.0.5/system.io.hashing.10.0.5.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/system.io.pipelines/10.0.5/system.io.pipelines.10.0.5.nupkg.sha512",
+    "/Users/victorgabriel/.nuget/packages/system.threading.ratelimiting/8.0.0/system.threading.ratelimiting.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
