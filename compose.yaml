@@ -16,6 +16,9 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      db-migrations:
+        condition: service_completed_successfully
+        
   golang_api:
     image: golangapi
     container_name: golang_api
@@ -32,6 +35,8 @@ services:
         condition: service_healthy
       postgres:
         condition: service_healthy
+      db-migrations:
+        condition: service_completed_successfully
 
   redis:
     image: redis:latest
@@ -74,6 +79,19 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  db-migrations:
+    image: flyway/flyway
+    command: -connectRetries=60 migrate
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/ticketdb
+      FLYWAY_USER: postgres
+      FLYWAY_PASSWORD: postgres
+    volumes:
+      - ./db-migrations/sql:/flyway/sql
+    depends_on:
+      postgres:
+        condition: service_healthy
+    
 
 volumes:
   redis_data:
