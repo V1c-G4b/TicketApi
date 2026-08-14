@@ -1,0 +1,134 @@
+## ---------------------------------------------
+## .NET / MSBuild
+## ---------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+[Dd]ebug/
+[Rr]elease/
+[Dd]ebugPublic/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+build/
+bld/
+publish/
+[Pp]ublish[Pp]rofiles/
+*.publishsettings
+artifacts/
+
+# Build results / binaries
+*.dll
+*.exe
+*.pdb
+*.mdb
+*.dSYM/
+*.so
+*.dylib
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.rsuser
+
+# Caches
+*.cache
+*.VisualState.xml
+project.lock.json
+project.fragment.lock.json
+.vs/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+!packages/build/
+*.nuget.props
+*.nuget.targets
+
+# Test results / coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+TestResults/
+
+## ---------------------------------------------
+## Go (worker-go)
+## ---------------------------------------------
+# Compiled binaries sem extensão ficam cobertos pelos ignores acima;
+# aqui vão os artefatos específicos do Go.
+*.test
+*.out
+vendor/
+go.work
+go.work.sum
+
+## ---------------------------------------------
+## JetBrains Rider / IntelliJ
+## ---------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.fleet/
+
+## ---------------------------------------------
+## VS Code
+## ---------------------------------------------
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+## ---------------------------------------------
+## Segredos / configuração local
+## ---------------------------------------------
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.p12
+*.key
+
+## ---------------------------------------------
+## Docker / infra local
+## ---------------------------------------------
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yml
+.docker/
+data/
+pgdata/
+
+## ---------------------------------------------
+## Claude Code
+## ---------------------------------------------
+.claude/settings.local.json
+
+## ---------------------------------------------
+## Sistema operacional
+## ---------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*~
+*.swp

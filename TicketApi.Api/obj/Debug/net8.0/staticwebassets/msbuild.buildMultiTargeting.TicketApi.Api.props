@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="../build/TicketApi.Api.props" />
-</Project>
