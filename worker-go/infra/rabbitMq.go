@@ -52,25 +52,25 @@ func (r *RabbitMQ) CloseConnection() {
 
 func (r *RabbitMQ) ConsumeRabbitMQQueue(queueName string) (<-chan amqp.Delivery, error) {
 	_, err := r.Channel.QueueDeclare(
-		queueName, 
-		true,      
-		false,     
-		false,     
-		false,     
-		nil,       
+		queueName,
+		true,
+		false,
+		false,
+		false,
+		nil,
 	)
 	if err != nil {
 		return nil, err
 	}
 
 	msgs, err := r.Channel.Consume(
-		queueName, 
-		"",        
-		true,      
-		false,     
-		false,     
-		false,     
-		nil,       
+		queueName,
+		"",
+		true,
+		false,
+		false,
+		false,
+		nil,
 	)
 	if err != nil {
 		return nil, err
@@ -78,4 +78,3 @@ func (r *RabbitMQ) ConsumeRabbitMQQueue(queueName string) (<-chan amqp.Delivery,
 
 	return msgs, nil
 }
-

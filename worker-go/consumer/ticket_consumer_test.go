@@ -5,9 +5,6 @@ import (
 	"time"
 )
 
-// Payload capturado da fila ticket-purchase-queue em 2026-08-12, publicado
-// pelo ticket_api. Serve de contrato: se o produtor mudar o formato, o teste
-// quebra antes do worker engolir a mensagem em silêncio.
 const realTicketPayload = `{"PurchaseId":"89adfb9b-f0d5-4c4f-b450-4e2f91b06a6e","EventId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","UserId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","SeatId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","RequestedAt":"2026-08-12T12:45:58.0940674Z"}`
 
 func TestDecodeTicketOrderPayloadReal(t *testing.T) {
@@ -52,19 +49,5 @@ func TestDecodeTicketOrderRejeitaNaoTicket(t *testing.T) {
 				t.Errorf("decodeTicketOrder aceitou %q como pedido de ticket", c.body)
 			}
 		})
-	}
-}
-
-func TestDecodeCoffeeOrder(t *testing.T) {
-	order, ok := decodeCoffeeOrder([]byte(`{"coffee_type":"latte","price":4.5}`))
-	if !ok {
-		t.Fatalf("pedido de café válido não foi reconhecido")
-	}
-	if order.CoffeeType != "latte" || order.Price != 4.5 {
-		t.Errorf("decodificado = %+v, esperado latte/4.5", order)
-	}
-
-	if _, ok := decodeCoffeeOrder([]byte(realTicketPayload)); ok {
-		t.Errorf("payload de ticket foi aceito como pedido de café")
 	}
 }

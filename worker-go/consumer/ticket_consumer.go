@@ -3,20 +3,15 @@ package consumer
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	amqp "github.com/rabbitmq/amqp091-go"
-
-	rabbitmq "worker-go/infra"
 )
-
-type CoffeeOrder struct {
-	CoffeeType string  `json:"coffee_type"`
-	Price      float64 `json:"price"`
-}
 
 type TicketOrder struct {
 	PurchaseID  string    `json:"PurchaseId"`
@@ -25,6 +20,27 @@ type TicketOrder struct {
 	SeatID      string    `json:"SeatId"`
 	RequestedAt time.Time `json:"RequestedAt"`
 }
+
+const (
+	constraintPurchaseID = "ticket_purchases_pkey"
+	constraintSeatActive = "uq_ticket_event_seat_active"
+
+	statusConfirmed = "CONFIRMED"
+	statusFailed    = "FAILED"
+
+	sqlStateUniqueViolation = "23505"
+
+	deadLetterExchange    = "ticket-purchase-dlx"
+	deadLetterRoutingKey  = "ticket-purchase-dead"
+	deadLetterQueueSuffix = ".dlq"
+
+	requeueBackoff = 2 * time.Second
+)
+
+var (
+	ErrAlreadyProcessed = errors.New("compra já processada")
+	ErrSeatTaken        = errors.New("assento já vendido")
+)
 
 func decodeTicketOrder(body []byte) (TicketOrder, bool) {
 	var order TicketOrder
@@ -44,20 +60,74 @@ func (tc *TicketConsumer) savePurchase(intent TicketOrder) error {
 	defer cancel()
 
 	query := `
+       INSERT INTO ticket_purchases (id, event_id, user_id, seat_id, status, created_at)
+       VALUES ($1, $2, $3, $4, $5, $6)
+    `
+
+	_, err := tc.dbPool.Exec(ctx, query,
+		intent.PurchaseID, intent.EventID, intent.UserID,
+		intent.SeatID, statusConfirmed, intent.RequestedAt,
+	)
+	if err == nil {
+		return nil
+	}
+
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == sqlStateUniqueViolation {
+		switch pgErr.ConstraintName {
+		case constraintPurchaseID:
+			return ErrAlreadyProcessed
+		case constraintSeatActive:
+			return ErrSeatTaken
+		}
+	}
+
+	return fmt.Errorf("insert ticket_purchases: %w", err)
+}
+
+func (tc *TicketConsumer) recordRejected(intent TicketOrder) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	query := `
 		INSERT INTO ticket_purchases (id, event_id, user_id, seat_id, status, created_at)
 		VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (id) DO NOTHING
 	`
 
 	_, err := tc.dbPool.Exec(ctx, query,
-		intent.PurchaseID,
-		intent.EventID,
-		intent.UserID,
-		intent.SeatID,
-		"CONFIRMED",
-		intent.RequestedAt,
+		intent.PurchaseID, intent.EventID, intent.UserID,
+		intent.SeatID, statusFailed, intent.RequestedAt,
 	)
+	if err != nil {
+		return fmt.Errorf("insert compra rejeitada: %w", err)
+	}
+	return nil
+}
 
-	return err
+func isTransient(err error) bool {
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) {
+		return true
+	}
+	if len(pgErr.Code) < 2 {
+		return false
+	}
+	switch pgErr.Code[:2] {
+	case "08", "53", "57", "58":
+		return true
+	}
+	return false
+}
+
+func wait(ctx context.Context, d time.Duration) {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+
+	select {
+	case <-ctx.Done():
+	case <-timer.C:
+	}
 }
 
 func NewTicketConsumer(conn *amqp.Connection, dbPool *pgxpool.Pool) *TicketConsumer {
@@ -67,53 +137,88 @@ func NewTicketConsumer(conn *amqp.Connection, dbPool *pgxpool.Pool) *TicketConsu
 	}
 }
 
-func (tc *TicketConsumer) StartListening(ctx context.Context, queueName string) error {
-	var msgs <-chan amqp.Delivery
-	var err error
+func declareTopology(ch *amqp.Channel, queueName string) (amqp.Queue, error) {
+	deadLetterQueue := queueName + deadLetterQueueSuffix
 
-	if tc != nil && tc.conn != nil {
-		ch, err := tc.conn.Channel()
-		if err != nil {
-			return fmt.Errorf("falha ao abrir canal RabbitMQ: %w", err)
-		}
-		defer ch.Close()
-
-		q, err := ch.QueueDeclarePassive(
-			queueName,
-			true,
-			false,
-			false,
-			false,
-			nil,
-		)
-		if err != nil {
-			return fmt.Errorf("fila '%s' indisponível (ela existe no broker?): %w", queueName, err)
-		}
-
-		msgs, err = ch.ConsumeWithContext(
-			ctx,
-			q.Name,
-			"",
-			true,
-			false,
-			false,
-			false,
-			nil,
-		)
-		if err != nil {
-			return fmt.Errorf("falha ao registrar consumidor RabbitMQ: %w", err)
-		}
-	} else {
-		if rabbitmq.RabbitMQClient == nil {
-			rabbitmq.NewRabbitMQConnection()
-		}
-		msgs, err = rabbitmq.RabbitMQClient.ConsumeRabbitMQQueue(queueName)
-		if err != nil {
-			return fmt.Errorf("falha ao consumir fila RabbitMQ via infra: %w", err)
-		}
+	if err := ch.ExchangeDeclare(deadLetterExchange, "direct", true, false, false, false, nil); err != nil {
+		return amqp.Queue{}, fmt.Errorf("declarar exchange '%s': %w", deadLetterExchange, err)
 	}
 
-	log.Printf("[*] Aguardando mensagens na fila '%s'. Para sair pressione CTRL+C", queueName)
+	if _, err := ch.QueueDeclare(deadLetterQueue, true, false, false, false, nil); err != nil {
+		return amqp.Queue{}, fmt.Errorf("declarar DLQ '%s': %w", deadLetterQueue, err)
+	}
+
+	if err := ch.QueueBind(deadLetterQueue, deadLetterRoutingKey, deadLetterExchange, false, nil); err != nil {
+		return amqp.Queue{}, fmt.Errorf("vincular DLQ '%s' ao exchange '%s': %w", deadLetterQueue, deadLetterExchange, err)
+	}
+
+	q, err := ch.QueueDeclare(queueName, true, false, false, false, amqp.Table{
+		"x-dead-letter-exchange":    deadLetterExchange,
+		"x-dead-letter-routing-key": deadLetterRoutingKey,
+	})
+	if err != nil {
+		return amqp.Queue{}, fmt.Errorf("declarar fila '%s': %w", queueName, err)
+	}
+
+	return q, nil
+}
+
+func (tc *TicketConsumer) handleDelivery(ctx context.Context, d amqp.Delivery) {
+	intent, ok := decodeTicketOrder(d.Body)
+	if !ok {
+		log.Printf("mensagem inválida, enviando para a DLQ: %s", string(d.Body))
+		d.Nack(false, false)
+		return
+	}
+
+	switch err := tc.savePurchase(intent); {
+	case err == nil:
+		log.Printf("compra confirmada: %s", intent.PurchaseID)
+		d.Ack(false)
+
+	case errors.Is(err, ErrAlreadyProcessed):
+		log.Printf("compra %s já processada, ignorando", intent.PurchaseID)
+		d.Ack(false)
+
+	case errors.Is(err, ErrSeatTaken):
+		if rejErr := tc.recordRejected(intent); rejErr != nil {
+			log.Printf("não consegui registrar a rejeição de %s, devolvendo para a fila: %v", intent.PurchaseID, rejErr)
+			wait(ctx, requeueBackoff)
+			d.Nack(false, true)
+			return
+		}
+		log.Printf("assento %s já vendido, compra %s registrada como %s", intent.SeatID, intent.PurchaseID, statusFailed)
+		d.Ack(false)
+
+	case isTransient(err):
+		log.Printf("erro transitório em %s, devolvendo para a fila: %v", intent.PurchaseID, err)
+		wait(ctx, requeueBackoff)
+		d.Nack(false, true)
+
+	default:
+		log.Printf("erro permanente em %s, enviando para a DLQ: %v", intent.PurchaseID, err)
+		d.Nack(false, false)
+	}
+}
+
+func (tc *TicketConsumer) StartListening(ctx context.Context, queueName string) error {
+	ch, err := tc.conn.Channel()
+	if err != nil {
+		return fmt.Errorf("falha ao abrir canal RabbitMQ: %w", err)
+	}
+	defer ch.Close()
+
+	q, err := declareTopology(ch, queueName)
+	if err != nil {
+		return err
+	}
+
+	msgs, err := ch.ConsumeWithContext(ctx, q.Name, "", false, false, false, false, nil)
+	if err != nil {
+		return fmt.Errorf("falha ao registrar consumidor RabbitMQ: %w", err)
+	}
+
+	log.Printf("[*] Aguardando mensagens na fila '%s'. Para sair pressione CTRL+C", q.Name)
 
 	for {
 		select {
@@ -125,22 +230,7 @@ func (tc *TicketConsumer) StartListening(ctx context.Context, queueName string) 
 				log.Println("Canal de mensagens fechado.")
 				return nil
 			}
-
-			if ticketOrder, ok := decodeTicketOrder(d.Body); ok {
-
-				err = tc.savePurchase(ticketOrder)
-				if err != nil {
-					log.Printf("Erro ao gravar no Postgres: %v. Devolvendo para a fila...\n", err)
-					continue
-				}
-
-				fmt.Printf("Pedido de ticket recebido: PurchaseID = %s, EventID = %s, UserID = %s, SeatID = %s, RequestedAt = %s\n",
-					ticketOrder.PurchaseID, ticketOrder.EventID, ticketOrder.UserID,
-					ticketOrder.SeatID, ticketOrder.RequestedAt.Format(time.RFC3339))
-				continue
-			}
-
-			fmt.Printf("Mensagem recebida: %s\n", string(d.Body))
+			tc.handleDelivery(ctx, d)
 		}
 	}
 }
