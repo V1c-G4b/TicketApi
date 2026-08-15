@@ -4,6 +4,12 @@
 
 ---
 
+**DIAGRAM**
+
+<img width="3048" height="2782" alt="image" src="https://github.com/user-attachments/assets/6e8f20c7-a150-4560-ad8d-a54fc86d4164" />
+
+---
+
 ## Português
 
 Sistema de venda de ingressos com processamento assíncrono. A API (.NET 8) recebe a compra, trava o assento no Redis e publica na fila; um worker em Go consome a fila e persiste a compra no Postgres.
