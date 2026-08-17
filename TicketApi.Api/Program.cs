@@ -5,6 +5,7 @@ using TicketApi.Application.UseCases.PurchaseTicket;
 using TicketApi.Domain.Interfaces;
 using TicketApi.Infrastructure.RabbitMQ;
 using TicketApi.Infrastructure.Redis;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseHttpMetrics();
+
+app.MapMetrics();
 
 app.MapTicketEndpoints();
 

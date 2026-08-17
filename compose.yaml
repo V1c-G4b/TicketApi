@@ -26,10 +26,13 @@ services:
       context: ./worker-go
       dockerfile: Dockerfile
     restart: unless-stopped
+    ports:
+      - "2112:2112"
     environment:
       POSTGRES_DSN: "postgres://postgres:postgres@postgres:5432/ticketdb?sslmode=disable"
       RABBITMQ_URL: "amqp://guest:guest@rabbitmq:5672/"
       QUEUE_NAME: "ticket-purchase-queue"
+      METRICS_ADDR: ":2112"
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -37,6 +40,19 @@ services:
         condition: service_healthy
       db-migrations:
         condition: service_completed_successfully
+
+  k6:
+    image: grafana/k6:latest
+    container_name: ticket_k6
+    profiles: ["load-test"]
+    entrypoint: ["k6"]
+    command: ["run", "/scripts/purchase-contention.js"]
+    environment:
+      BASE_URL: "http://api:8080"
+    volumes:
+      - ./load-tests:/scripts:ro
+    depends_on:
+      - api
 
   redis:
     image: redis:latest
@@ -91,7 +107,26 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: ticket_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: ticket_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
 
 volumes:
   redis_data:

@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: 'ticket-api-dotnet'
+    static_configs:
+      - targets: ['api:8080']
+
+  - job_name: 'ticket-worker-go'
+    static_configs:
+      - targets: ['golang_api:2112']

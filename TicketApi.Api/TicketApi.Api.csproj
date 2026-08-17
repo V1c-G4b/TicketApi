@@ -15,6 +15,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
+        <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
         <PackageReference Include="RabbitMQ.Client" Version="7.2.2" />
         <PackageReference Include="StackExchange.Redis" Version="3.1.13" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2"/>

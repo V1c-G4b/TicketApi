@@ -10,6 +10,7 @@ import (
 
 	"worker-go/consumer"
 	"worker-go/database"
+	"worker-go/metrics"
 
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -21,16 +22,21 @@ func main() {
 	log.Println("Worker encerrado com sucesso.")
 }
 
-// run mantém os defers vivos: log.Fatalf no main() pularia o fechamento do
-// pool e da conexão.
+
 func run() error {
 	postgresDSN := getEnv("POSTGRES_DSN", "postgres://postgres:postgres@localhost:5432/ticketdb?sslmode=disable")
 	rabbitMQURL := getEnv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
-	// Fila onde o ticket_api de fato publica (singular, sem "s" em purchase).
 	queueName := getEnv("QUEUE_NAME", "ticket-purchase-queue")
+	metricsAddr := getEnv("METRICS_ADDR", ":2112")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	go func() {
+		if err := metrics.Serve(ctx, metricsAddr); err != nil {
+			log.Printf("servidor de métricas encerrado com erro: %v", err)
+		}
+	}()
 
 	dbPool, err := database.NewPostgresPool(postgresDSN)
 	if err != nil {

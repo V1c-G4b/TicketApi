@@ -25,5 +25,7 @@ COPY --from=build /out/worker /usr/local/bin/worker
 
 USER nobody
 
-# Sem EXPOSE: o worker só consome fila, não serve HTTP.
+# Serve apenas /metrics e /healthz; o trabalho real vem da fila.
+EXPOSE 2112
+
 ENTRYPOINT ["/usr/local/bin/worker"]
