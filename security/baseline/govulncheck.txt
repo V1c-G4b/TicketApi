@@ -1,0 +1,542 @@
+=== Symbol Results ===
+
+Vulnerability #1: GO-2026-6859
+    HTTP/1 server crash due to MaxBytesReader header race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6859
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.11
+    Example traces found:
+      #1: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.CanonicalHeaderKey
+      #2: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #3: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.Header.Del
+      #4: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.Header.Get
+      #5: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #6: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #7: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #8: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #9: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #10: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #11: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #12: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #13: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #14: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #15: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #16: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #17: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #18: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #19: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #20: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #21: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #22: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #23: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #24: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+
+Vulnerability #2: GO-2026-6809
+    Distrust compromised intermediate certificates in crypto/x509
+  More info: https://pkg.go.dev/vuln/GO-2026-6809
+  Standard library
+    Found in: crypto/x509@go1.26.4
+    Fixed in: crypto/x509@go1.26.10
+    Example traces found:
+      #1: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls x509.Certificate.Verify
+
+Vulnerability #3: GO-2026-6700
+    Pre-negotiation frame limit is not enforced to 4KB in
+    github.com/rabbitmq/amqp091-go
+  More info: https://pkg.go.dev/vuln/GO-2026-6700
+  Module: github.com/rabbitmq/amqp091-go
+    Found in: github.com/rabbitmq/amqp091-go@v1.13.0
+    Fixed in: github.com/rabbitmq/amqp091-go@v1.14.0
+    Example traces found:
+      #1: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial
+
+Vulnerability #4: GO-2026-6629
+    Panic parsing crafted input in x/text/secure/precis in golang.org/x/text
+  More info: https://pkg.go.dev/vuln/GO-2026-6629
+  Module: golang.org/x/text
+    Found in: golang.org/x/text@v0.40.0
+    Fixed in: golang.org/x/text@v0.41.0
+    Example traces found:
+      #1: database/db.go:25:36: database.NewPostgresPool calls pgxpool.NewWithConfig, which eventually calls precis.Profile.String
+
+Vulnerability #5: GO-2026-6617
+    HTTP/2 server crash due to HPACK encoder race in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6617
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #4: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #5: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #6: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #7: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #8: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #9: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #10: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #11: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #12: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #13: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #14: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #15: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #16: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #17: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #18: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #19: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #20: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #21: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #22: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #23: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #24: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #25: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #26: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #27: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #28: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #29: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #42: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #43: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #46: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #47: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #48: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #49: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #52: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #53: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #54: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #55: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #56: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #57: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #58: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #59: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #60: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #61: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #62: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #63: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #64: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #65: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #68: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #69: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #72: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #73: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #76: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #77: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #78: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #79: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #80: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #81: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #82: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #83: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+      #84: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+
+Vulnerability #6: GO-2026-6613
+    HTTP/1 server connection desynchronization after 2xx CONNECT response in
+    net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6613
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.CanonicalHeaderKey
+      #2: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #3: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.Header.Del
+      #4: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.Header.Get
+      #5: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #6: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #7: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #8: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #9: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #10: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #11: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #12: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #13: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #14: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #15: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #16: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #17: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #18: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #19: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #20: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #21: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #22: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #23: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #24: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+
+Vulnerability #7: GO-2026-6612
+    Double flow control refund on HTTP/2 server streams in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6612
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #4: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #5: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #6: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #7: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #8: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #9: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #10: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #11: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #12: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #13: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #14: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #15: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #16: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #17: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #18: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #19: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #20: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #21: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #22: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #23: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #24: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #25: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #26: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #27: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #28: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #29: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #42: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #43: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #46: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #47: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #48: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #49: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #52: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #53: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #54: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #55: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #56: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #57: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #58: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #59: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #60: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #61: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #62: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #63: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #64: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #65: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #68: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #69: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #72: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #73: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #76: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #77: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #78: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #79: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #80: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #81: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #82: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #83: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+      #84: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+
+Vulnerability #8: GO-2026-6611
+    Excessive CPU consumption from repeated initial window changes in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6611
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #4: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #5: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #6: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #7: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #8: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #9: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #10: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #11: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #12: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #13: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #14: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #15: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #16: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #17: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #18: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #19: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #20: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #21: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #22: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #23: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #24: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #25: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #26: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #27: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #28: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #29: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #42: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #43: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #46: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #47: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #48: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #49: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #52: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #53: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #54: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #55: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #56: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #57: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #58: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #59: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #60: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #61: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #62: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #63: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #64: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #65: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #68: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #69: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #72: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #73: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #76: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #77: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #78: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #79: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #80: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #81: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #82: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #83: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+      #84: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+
+Vulnerability #9: GO-2026-6608
+    Memory limit bypass when parsing MIME headers in net/textproto,
+    mime/multipart
+  More info: https://pkg.go.dev/vuln/GO-2026-6608
+  Standard library
+    Found in: mime/multipart@go1.26.4
+    Fixed in: mime/multipart@go1.26.9
+    Example traces found:
+      #1: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls textproto.Reader.ReadMIMEHeader
+
+Vulnerability #10: GO-2026-6607
+    Reject malformed ECH outer extension references in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6607
+  Standard library
+    Found in: crypto/tls@go1.26.4
+    Fixed in: crypto/tls@go1.26.9
+    Example traces found:
+      #1: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls tls.Conn.Handshake
+      #2: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.HandshakeContext
+      #3: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.Read
+      #4: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.Write
+
+Vulnerability #11: GO-2026-6603
+    HTTP/2 server memory exhaustion due to Trailer headers in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6603
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.9
+    Example traces found:
+      #1: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #2: database/db.go:13:36: database.NewPostgresPool calls pgxpool.ParseConfig, which eventually calls http.CanonicalHeaderKey
+      #3: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #4: metrics/metrics.go:11:2: metrics.init calls prometheus.init, which eventually calls http.HandleFunc
+      #5: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #6: metrics/metrics.go:46:12: metrics.Serve calls http.ServeMux.Handle
+      #7: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #8: metrics/metrics.go:47:16: metrics.Serve calls http.ServeMux.HandleFunc
+      #9: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #10: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+      #11: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #12: metrics/metrics.go:61:25: metrics.Serve calls http.Server.Shutdown
+      #13: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #14: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.body.Read
+      #15: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #16: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyEOFSignal.Read
+      #17: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #18: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.bodyLocked.Read
+      #19: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #20: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.checkConnErrorWriter.Write
+      #21: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #22: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.chunkWriter.Write
+      #23: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #24: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.connReader.Read
+      #25: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #26: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.expectContinueReader.Read
+      #27: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #28: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ConnectionError.Error
+      #29: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #30: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2ErrCode.String
+      #31: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #32: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameHeader.String
+      #33: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #34: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameType.String
+      #35: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #36: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2FrameWriteRequest.String
+      #37: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #38: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2Setting.String
+      #39: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #40: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2SettingID.String
+      #41: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #42: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2StreamError.Error
+      #43: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #44: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2bufferedWriterTimeoutWriter.Write
+      #45: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #46: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2chunkWriter.Write
+      #47: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #48: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2connError.Error
+      #49: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #50: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2duplicatePseudoHeaderError.Error
+      #51: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #52: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldNameError.Error
+      #53: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #54: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2headerFieldValueError.Error
+      #55: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #56: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2pseudoHeaderError.Error
+      #57: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #58: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.http2requestBody.Read
+      #59: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #60: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.Write
+      #61: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #62: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.http2responseWriter.WriteHeader
+      #63: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #64: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2responseWriter.WriteString
+      #65: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #66: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.http2writeData.String
+      #67: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #68: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.loggingConn.Read
+      #69: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #70: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.loggingConn.Write
+      #71: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #72: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls http.maxBytesReader.Read
+      #73: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #74: main.go:45:2: worker.run calls pgxpool.Pool.Close, which eventually calls http.onceCloseListener.Close
+      #75: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #76: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.Write
+      #77: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #78: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.response.WriteHeader
+      #79: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #80: consumer/ticket_consumer.go:218:20: consumer.TicketConsumer.StartListening calls fmt.Errorf, which eventually calls http.response.WriteString
+      #81: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #82: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.Write
+      #83: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+      #84: infra/rabbitMq.go:48:16: infra.RabbitMQ.CloseConnection calls amqp091.Connection.Close, which eventually calls http.timeoutWriter.WriteHeader
+
+Vulnerability #12: GO-2026-6090
+    Limit handshake messages we are willing to accept post-handshake in
+    crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-6090
+  Standard library
+    Found in: crypto/tls@go1.26.4
+    Fixed in: crypto/tls@go1.26.6
+    Example traces found:
+      #1: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls tls.Conn.Handshake
+      #2: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.HandshakeContext
+      #3: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.Read
+      #4: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.Write
+
+Vulnerability #13: GO-2026-6089
+    Apply ReadHeaderTimeout when doing unencrypted HTTP/2 check in net/http
+  More info: https://pkg.go.dev/vuln/GO-2026-6089
+  Standard library
+    Found in: net/http@go1.26.4
+    Fixed in: net/http@go1.26.6
+    Example traces found:
+      #1: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe
+
+Vulnerability #14: GO-2026-6088
+    Add recursion depth guard during decode in encoding/xml
+  More info: https://pkg.go.dev/vuln/GO-2026-6088
+  Standard library
+    Found in: encoding/xml@go1.26.4
+    Fixed in: encoding/xml@go1.26.6
+    Example traces found:
+      #1: consumer/ticket_consumer.go:69:26: consumer.TicketConsumer.savePurchase calls pgxpool.Pool.Exec, which eventually calls xml.Unmarshal
+
+Vulnerability #15: GO-2026-5972
+    Enforce maximum recursion depth in encoding/asn1
+  More info: https://pkg.go.dev/vuln/GO-2026-5972
+  Standard library
+    Found in: encoding/asn1@go1.26.4
+    Fixed in: encoding/asn1@go1.26.6
+    Example traces found:
+      #1: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls asn1.Unmarshal
+
+Vulnerability #16: GO-2026-5856
+    Invoking Encrypted Client Hello privacy leak in crypto/tls
+  More info: https://pkg.go.dev/vuln/GO-2026-5856
+  Standard library
+    Found in: crypto/tls@go1.26.4
+    Fixed in: crypto/tls@go1.26.5
+    Example traces found:
+      #1: infra/rabbitMq.go:26:24: infra.NewRabbitMQConnection calls amqp091.Dial, which eventually calls tls.Conn.Handshake
+      #2: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.HandshakeContext
+      #3: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.Read
+      #4: metrics/metrics.go:68:30: metrics.Serve calls http.Server.ListenAndServe, which eventually calls tls.Conn.Write
+
+Your code is affected by 16 vulnerabilities from 2 modules and the Go standard library.
+This scan also found 8 vulnerabilities in packages you import and 3
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+Use '-show verbose' for more details.
