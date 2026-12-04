@@ -1,4 +1,3 @@
-
 package metrics
 
 import (
@@ -23,7 +22,6 @@ const (
 )
 
 var (
-
 	MessagesProcessed = promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "ticket_worker_messages_processed_total",
 		Help: "Mensagens consumidas da fila, por desfecho do processamento.",
@@ -56,7 +54,7 @@ func Serve(ctx context.Context, addr string) error {
 
 	go func() {
 		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 		if err := srv.Shutdown(shutdownCtx); err != nil {
 			log.Printf("erro ao encerrar o servidor de métricas: %v", err)
