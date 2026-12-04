@@ -20,7 +20,7 @@ func NewRabbitMQConnection() {
 		url = os.Getenv("RABBITMQ_URL")
 	}
 	if url == "" {
-		url = "amqp://guest:guest@localhost:5672/"
+		log.Fatal("Failed to find connection URL")
 	}
 
 	conn, err := amqp.Dial(url)
@@ -42,10 +42,14 @@ func NewRabbitMQConnection() {
 func (r *RabbitMQ) CloseConnection() {
 	if r != nil {
 		if r.Channel != nil {
-			r.Channel.Close()
+			if err := r.Channel.Close(); err != nil {
+				log.Printf("Error closing RabbitMQ channel: %v", err)
+			}
 		}
 		if r.Conn != nil {
-			r.Conn.Close()
+			if err := r.Channel.Close(); err != nil {
+				log.Printf("Error closing RabbitMQ Connection: %v", err)
+			}
 		}
 	}
 }

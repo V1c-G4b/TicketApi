@@ -1,0 +1,98 @@
+
+       _               _
+   ___| |__   ___  ___| | _______   __
+  / __| '_ \ / _ \/ __| |/ / _ \ \ / /
+ | (__| | | |  __/ (__|   < (_) \ V /
+  \___|_| |_|\___|\___|_|\_\___/ \_/
+
+By Prisma Cloud | version: 3.4.5 
+
+dockerfile scan results:
+
+Passed checks: 16, Failed checks: 2, Skipped checks: 0
+
+Check: CKV_DOCKER_11: "Ensure From Alias are unique for multistage builds."
+	PASSED for resource: /worker-go/Dockerfile.
+	File: /worker-go/Dockerfile:1-31
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-docker-from-alias-is-unique-for-multistage-builds
+Check: CKV_DOCKER_7: "Ensure the base image uses a non latest version tag"
+	PASSED for resource: /worker-go/Dockerfile.FROM
+	File: /worker-go/Dockerfile:19-19
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-the-base-image-uses-a-non-latest-version-tag
+Check: CKV_DOCKER_5: "Ensure update instructions are not use alone in the Dockerfile"
+	PASSED for resource: /worker-go/Dockerfile.
+	File: /worker-go/Dockerfile:1-31
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-update-instructions-are-not-used-alone-in-the-dockerfile
+Check: CKV_DOCKER_9: "Ensure that APT isn't used"
+	PASSED for resource: /worker-go/Dockerfile.
+	File: /worker-go/Dockerfile:1-31
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-docker-apt-is-not-used
+Check: CKV_DOCKER_10: "Ensure that WORKDIR values are absolute paths"
+	PASSED for resource: /worker-go/Dockerfile.
+	File: /worker-go/Dockerfile:1-31
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-docker-workdir-values-are-absolute-paths
+Check: CKV_DOCKER_8: "Ensure the last USER is not root"
+	PASSED for resource: /worker-go/Dockerfile.USER
+	File: /worker-go/Dockerfile:26-26
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-the-last-user-is-not-root
+Check: CKV_DOCKER_1: "Ensure port 22 is not exposed"
+	PASSED for resource: /worker-go/Dockerfile.
+	File: /worker-go/Dockerfile:1-31
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-port-22-is-not-exposed
+Check: CKV_DOCKER_3: "Ensure that a user for the container has been created"
+	PASSED for resource: /worker-go/Dockerfile.USER
+	File: /worker-go/Dockerfile:26-26
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-that-a-user-for-the-container-has-been-created
+Check: CKV_DOCKER_11: "Ensure From Alias are unique for multistage builds."
+	PASSED for resource: /TicketApi.Api/Dockerfile.
+	File: /TicketApi.Api/Dockerfile:1-21
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-docker-from-alias-is-unique-for-multistage-builds
+Check: CKV_DOCKER_7: "Ensure the base image uses a non latest version tag"
+	PASSED for resource: /TicketApi.Api/Dockerfile.FROM
+	File: /TicketApi.Api/Dockerfile:18-18
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-the-base-image-uses-a-non-latest-version-tag
+Check: CKV_DOCKER_5: "Ensure update instructions are not use alone in the Dockerfile"
+	PASSED for resource: /TicketApi.Api/Dockerfile.
+	File: /TicketApi.Api/Dockerfile:1-21
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-update-instructions-are-not-used-alone-in-the-dockerfile
+Check: CKV_DOCKER_9: "Ensure that APT isn't used"
+	PASSED for resource: /TicketApi.Api/Dockerfile.
+	File: /TicketApi.Api/Dockerfile:1-21
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-docker-apt-is-not-used
+Check: CKV_DOCKER_10: "Ensure that WORKDIR values are absolute paths"
+	PASSED for resource: /TicketApi.Api/Dockerfile.
+	File: /TicketApi.Api/Dockerfile:1-21
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-docker-workdir-values-are-absolute-paths
+Check: CKV_DOCKER_8: "Ensure the last USER is not root"
+	PASSED for resource: /TicketApi.Api/Dockerfile.USER
+	File: /TicketApi.Api/Dockerfile:2-2
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-the-last-user-is-not-root
+Check: CKV_DOCKER_1: "Ensure port 22 is not exposed"
+	PASSED for resource: /TicketApi.Api/Dockerfile.
+	File: /TicketApi.Api/Dockerfile:1-21
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-port-22-is-not-exposed
+Check: CKV_DOCKER_3: "Ensure that a user for the container has been created"
+	PASSED for resource: /TicketApi.Api/Dockerfile.USER
+	File: /TicketApi.Api/Dockerfile:2-2
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-that-a-user-for-the-container-has-been-created
+Check: CKV_DOCKER_2: "Ensure that HEALTHCHECK instructions have been added to container images"
+	FAILED for resource: /worker-go/Dockerfile.
+	File: /worker-go/Dockerfile:1-31
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-that-healthcheck-instructions-have-been-added-to-container-images
+Check: CKV_DOCKER_2: "Ensure that HEALTHCHECK instructions have been added to container images"
+	FAILED for resource: /TicketApi.Api/Dockerfile.
+	File: /TicketApi.Api/Dockerfile:1-21
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/docker-policies/docker-policy-index/ensure-that-healthcheck-instructions-have-been-added-to-container-images
+secrets scan results:
+
+Passed checks: 0, Failed checks: 2, Skipped checks: 0
+
+Check: CKV_SECRET_4: "Basic Auth Credentials"
+	FAILED for resource: afc848c316af1a89d49826c5ae9d00ed769415f3
+	File: /compose.yaml:32-33
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/secrets-policies/secrets-policy-index/git-secrets-4
+Check: CKV_SECRET_4: "Basic Auth Credentials"
+	FAILED for resource: 35675e68f4b5af7b995d9205ad0fc43842f16450
+	File: /compose.yaml:33-34
+	Guide: https://docs.prismacloud.io/en/enterprise-edition/policy-reference/secrets-policies/secrets-policy-index/git-secrets-4
+

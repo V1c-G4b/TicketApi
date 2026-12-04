@@ -171,7 +171,7 @@ func (tc *TicketConsumer) handleDelivery(ctx context.Context, d amqp.Delivery) {
 	intent, ok := decodeTicketOrder(d.Body)
 	if !ok {
 		log.Printf("mensagem inválida, enviando para a DLQ: %s", string(d.Body))
-		d.Nack(false, false)
+		nack(d, false)
 		metrics.ObserveOutcome(metrics.OutcomeInvalidPayload, start)
 		return
 	}
@@ -179,35 +179,35 @@ func (tc *TicketConsumer) handleDelivery(ctx context.Context, d amqp.Delivery) {
 	switch err := tc.savePurchase(intent); {
 	case err == nil:
 		log.Printf("compra confirmada: %s", intent.PurchaseID)
-		d.Ack(false)
+		ack(d)
 		metrics.ObserveOutcome(metrics.OutcomeConfirmed, start)
 
 	case errors.Is(err, ErrAlreadyProcessed):
 		log.Printf("compra %s já processada, ignorando", intent.PurchaseID)
-		d.Ack(false)
+		ack(d)
 		metrics.ObserveOutcome(metrics.OutcomeDuplicate, start)
 
 	case errors.Is(err, ErrSeatTaken):
 		if rejErr := tc.recordRejected(intent); rejErr != nil {
 			log.Printf("não consegui registrar a rejeição de %s, devolvendo para a fila: %v", intent.PurchaseID, rejErr)
 			wait(ctx, requeueBackoff)
-			d.Nack(false, true)
+			nack(d, true)
 			metrics.ObserveOutcome(metrics.OutcomeRequeued, start)
 			return
 		}
 		log.Printf("assento %s já vendido, compra %s registrada como %s", intent.SeatID, intent.PurchaseID, statusFailed)
-		d.Ack(false)
+		ack(d)
 		metrics.ObserveOutcome(metrics.OutcomeSeatTaken, start)
 
 	case isTransient(err):
 		log.Printf("erro transitório em %s, devolvendo para a fila: %v", intent.PurchaseID, err)
 		wait(ctx, requeueBackoff)
-		d.Nack(false, true)
+		nack(d, true)
 		metrics.ObserveOutcome(metrics.OutcomeRequeued, start)
 
 	default:
 		log.Printf("erro permanente em %s, enviando para a DLQ: %v", intent.PurchaseID, err)
-		d.Nack(false, false)
+		nack(d, false)
 		metrics.ObserveOutcome(metrics.OutcomeDeadLettered, start)
 	}
 }
@@ -243,5 +243,17 @@ func (tc *TicketConsumer) StartListening(ctx context.Context, queueName string) 
 			}
 			tc.handleDelivery(ctx, d)
 		}
+	}
+}
+
+func ack(d amqp.Delivery) {
+	if err := d.Ack(false); err != nil {
+		log.Printf("erro ao dar ack na mensagem: %v", err)
+	}
+}
+
+func nack(d amqp.Delivery, requeue bool) {
+	if err := d.Nack(false, requeue); err != nil {
+		log.Printf("erro ao dar nack na mensagem: %v", err)
 	}
 }

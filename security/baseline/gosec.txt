@@ -1,0 +1,87 @@
+Results:
+
+
+[[97;41m/Users/victorgabriel/dev/TicketApi/worker-go/infra/rabbitMq.go:23[0m] - G101 (CWE-798): Potential hardcoded credentials: Password in URL (Confidence: LOW, Severity: HIGH)
+    22: 	if url == "" {
+  > 23: 		url = "amqp://guest:guest@localhost:5672/"
+    24: 	}
+
+Autofix: 
+
+[[97;41m/Users/victorgabriel/dev/TicketApi/worker-go/metrics/metrics.go:57[0m] - G118 (CWE-400): Goroutine uses context.Background/TODO while request-scoped context is available (Confidence: MEDIUM, Severity: HIGH)
+    56: 
+  > 57: 	go func() {
+    58: 		<-ctx.Done()
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/infra/rabbitMq.go:48[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    47: 		if r.Conn != nil {
+  > 48: 			r.Conn.Close()
+    49: 		}
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/infra/rabbitMq.go:45[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    44: 		if r.Channel != nil {
+  > 45: 			r.Channel.Close()
+    46: 		}
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:210[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    209: 		log.Printf("erro permanente em %s, enviando para a DLQ: %v", intent.PurchaseID, err)
+  > 210: 		d.Nack(false, false)
+    211: 		metrics.ObserveOutcome(metrics.OutcomeDeadLettered, start)
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:205[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    204: 		wait(ctx, requeueBackoff)
+  > 205: 		d.Nack(false, true)
+    206: 		metrics.ObserveOutcome(metrics.OutcomeRequeued, start)
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:199[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    198: 		log.Printf("assento %s já vendido, compra %s registrada como %s", intent.SeatID, intent.PurchaseID, statusFailed)
+  > 199: 		d.Ack(false)
+    200: 		metrics.ObserveOutcome(metrics.OutcomeSeatTaken, start)
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:194[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    193: 			wait(ctx, requeueBackoff)
+  > 194: 			d.Nack(false, true)
+    195: 			metrics.ObserveOutcome(metrics.OutcomeRequeued, start)
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:187[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    186: 		log.Printf("compra %s já processada, ignorando", intent.PurchaseID)
+  > 187: 		d.Ack(false)
+    188: 		metrics.ObserveOutcome(metrics.OutcomeDuplicate, start)
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:182[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    181: 		log.Printf("compra confirmada: %s", intent.PurchaseID)
+  > 182: 		d.Ack(false)
+    183: 		metrics.ObserveOutcome(metrics.OutcomeConfirmed, start)
+
+Autofix: 
+
+[[37;40m/Users/victorgabriel/dev/TicketApi/worker-go/consumer/ticket_consumer.go:174[0m] - G104 (CWE-703): Errors unhandled (Confidence: HIGH, Severity: LOW)
+    173: 		log.Printf("mensagem inválida, enviando para a DLQ: %s", string(d.Body))
+  > 174: 		d.Nack(false, false)
+    175: 		metrics.ObserveOutcome(metrics.OutcomeInvalidPayload, start)
+
+Autofix: 
+
+[1;36mSummary:[0m
+  Gosec  : dev
+  Files  : 5
+  Lines  : 498
+  Nosec  : 0
+  Issues : [1;31m11[0m
+
